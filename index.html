@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood Brew — Starbucks Seasonal Menu & Mood Quiz</title>
+<!--
+  ============================================================
+  ONE SETTING TO CHANGE (optional):
+  After you put this file online (see HOW-TO-OPEN.txt), paste the
+  web address between the quotes below, e.g. "https://mood-brew.netlify.app"
+  Then the "Website" QR code always points there, on any computer.
+  ============================================================
+-->
+<script>const SITE_URL = "https://giri-bit.github.io/mood-brew/";</script>
+<style>
+  :root{--green:#00704a;--green-dark:#1e3932;--green-light:#d4e9e2;--cream:#f2f0eb;--gold:#cba258;--ink:#1f1f1f;--muted:#5f6b66;--card:#fff;--radius:18px}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
+  button{font:inherit}
+  header.top{position:sticky;top:0;z-index:30;background:var(--green-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+  .brand .cup{width:28px;height:28px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-size:15px}
+  nav a{color:#fff;text-decoration:none;font-weight:600;margin-left:16px;opacity:.85}
+  nav a:hover{opacity:1;text-decoration:underline}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  .hero{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:56px 0 64px}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 12px}
+  .hero p{font-size:1.15rem;max-width:640px;opacity:.92;margin:0 0 24px}
+  .pill{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px}
+  .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px}
+  .stats div b{display:block;font-size:1.6rem}
+  .stats div{opacity:.9;font-size:.9rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;transition:transform .1s,background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:#fff;color:var(--green-dark)}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:hover{background:var(--green-dark)}
+  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+  .btn-outline{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .btn-sm{padding:7px 14px;font-size:.88rem}
+  section{padding:56px 0;scroll-margin-top:56px}
+  h2{font-size:1.9rem;margin:0 0 6px;color:var(--green-dark)}
+  .sub{color:var(--muted);margin:0 0 26px}
+  .tag{display:inline-block;background:var(--green-light);color:var(--green-dark);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .tag.seasonal{background:var(--gold);color:#fff}
+  .tag.new{background:#c8102e;color:#fff}
+
+  /* Quiz */
+  .quiz-card{background:var(--card);border-radius:var(--radius);box-shadow:0 8px 30px rgba(30,57,50,.1);padding:28px;max-width:780px;margin:0 auto}
+  .progress{height:8px;background:var(--green-light);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .progress span{display:block;height:100%;background:var(--green);transition:width .3s}
+  .q-step{font-size:.85rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.6px}
+  .q-title{font-size:1.5rem;margin:4px 0 18px;color:var(--green-dark)}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .opt{background:var(--cream);border:2px solid transparent;border-radius:14px;padding:16px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;transition:border-color .15s,background .15s}
+  .opt:hover,.opt.sel{border-color:var(--green);background:#fff}
+  .opt .emo{font-size:1.8rem;line-height:1}
+  .opt b{display:block}.opt small{color:var(--muted)}
+  .quiz-nav{display:flex;justify-content:space-between;margin-top:20px}
+  .linkbtn{background:none;border:0;color:var(--green);font-weight:700;cursor:pointer;padding:6px 0}
+  .linkbtn:disabled{opacity:.3;cursor:default}
+  .result-top{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .result-emoji{font-size:4rem;width:110px;height:110px;border-radius:50%;background:var(--green-light);display:grid;place-items:center;flex-shrink:0}
+  .price-big{font-size:1.2rem;font-weight:800;color:var(--green)}
+  .meters{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;align-items:center;margin:18px 0;font-size:.9rem}
+  .bar{height:10px;background:var(--green-light);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--green);border-radius:99px}
+  .why{background:var(--cream);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .tip{border-left:4px solid var(--gold);padding:6px 12px;margin:12px 0;color:#4a4a4a}
+  .alts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .alt{background:var(--cream);border-radius:12px;padding:12px 14px;cursor:pointer;border:2px solid transparent;text-align:left}
+  .alt:hover{border-color:var(--green)}
+  .result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+  /* Menu */
+  .tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--green-light)}
+  .tabbtn{background:none;border:0;padding:10px 16px;font-weight:800;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+  .tabbtn.on{color:var(--green-dark);border-color:var(--green)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+  .search{flex:1;min-width:200px;border:2px solid var(--green-light);border-radius:999px;padding:9px 16px;font:inherit}
+  .search:focus{outline:none;border-color:var(--green)}
+  select.sort{border:2px solid var(--green-light);border-radius:999px;padding:9px 14px;font:inherit;background:#fff}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{border:2px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:.88rem}
+  .chip.on{background:var(--green);color:#fff}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .m-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 16px rgba(30,57,50,.08);display:flex;flex-direction:column;border:2px solid transparent;cursor:pointer;transition:border-color .15s,transform .15s}
+  .m-card:hover{border-color:var(--green);transform:translateY(-2px)}
+  .m-card .emo{font-size:2.2rem}
+  .m-card h3{margin:6px 0 4px;font-size:1.08rem;color:var(--green-dark)}
+  .m-card p{margin:0 0 10px;font-size:.88rem;color:var(--muted);flex:1}
+  .m-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);gap:6px;margin-bottom:10px}
+  .m-meta b{color:var(--green);letter-spacing:1px}
+  .m-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding-top:10px}
+  .m-price{font-weight:800;font-size:1.1rem;color:var(--green-dark)}
+  .m-price small{font-weight:600;color:var(--muted);font-size:.72rem;display:block}
+  .empty{color:var(--muted);padding:20px 0}
+  .note{font-size:.8rem;color:var(--muted);margin-top:18px}
+
+  /* Size price table */
+  .size-table{width:100%;border-collapse:collapse;margin:20px 0 0;background:#fff;border-radius:14px;overflow:hidden;font-size:.92rem}
+  .size-table th,.size-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #eee}
+  .size-table th{background:var(--green-dark);color:#fff;font-weight:700}
+  .size-table tr:last-child td{border-bottom:0}
+  .size-table td.num,.size-table th.num{text-align:right}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(20,30,26,.55);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:22px;max-width:640px;width:100%;padding:26px;position:relative}
+  .close-x{position:absolute;top:12px;right:14px;background:var(--cream);border:0;border-radius:50%;width:36px;height:36px;font-size:1.2rem;cursor:pointer}
+  .modal h3{margin:0 0 4px;font-size:1.6rem;color:var(--green-dark)}
+  .modal .head{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+  .modal .head .emo{font-size:3rem;width:80px;height:80px;border-radius:50%;background:var(--green-light);display:grid;place-items:center;flex-shrink:0}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+  .fact{background:var(--cream);border-radius:12px;padding:10px;text-align:center}
+  .fact b{display:block;font-size:1.1rem;color:var(--green-dark)}
+  .fact span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .opt-group{margin:14px 0}
+  .opt-group h4{margin:0 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:2px solid var(--green-light);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:700;text-align:center}
+  .seg button small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+  .seg button.on{border-color:var(--green);background:var(--green-light)}
+  .modal select{border:2px solid var(--green-light);border-radius:12px;padding:8px 12px;font:inherit;width:100%}
+  .checks label{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
+  .checks input{margin-right:10px;accent-color:var(--green);width:18px;height:18px}
+  details{background:var(--cream);border-radius:12px;padding:10px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--green-dark)}
+  details p{margin:8px 0 2px;font-size:.9rem}
+  .add-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{width:34px;height:34px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:800;cursor:pointer}
+  .qty span{min-width:22px;text-align:center;font-weight:800}
+
+  /* Order */
+  .order-fab{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--green);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;display:none}
+  .order-fab.show{display:block}
+  .order-line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+  .order-line small{color:var(--muted);display:block}
+  .order-line .rm{background:none;border:0;color:#c8102e;cursor:pointer;font-size:.8rem;font-weight:700;padding:0}
+  .totals{margin-top:14px}
+  .totals div{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .grand{font-weight:800;font-size:1.2rem;color:var(--green-dark);border-top:2px solid var(--green-dark);margin-top:6px;padding-top:8px}
+
+  /* QR */
+  .qr-section{background:var(--green-dark);color:#fff}
+  .qr-section h2{color:#fff}
+  .qr-section .sub{color:rgba(255,255,255,.78)}
+  .qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .qr-card{background:#fff;color:var(--ink);border-radius:var(--radius);padding:22px;text-align:center}
+  .qr-card h3{margin:0 0 4px;color:var(--green-dark)}
+  .qr-card p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+  .qr-card canvas{width:260px;height:260px;image-rendering:pixelated;max-width:100%}
+  .qr-url{font-size:.75rem;color:var(--muted);word-break:break-all;margin:8px 0 12px}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .badge.ok{background:var(--green-light);color:var(--green-dark)}
+  .badge.wait{background:#fde7c4;color:#7a4b00}
+  .setup{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 18px;margin-bottom:20px;font-size:.92rem}
+  .setup ol{margin:6px 0 10px;padding-left:20px}
+  .url-row{display:flex;gap:8px;flex-wrap:wrap}
+  .url-row input{flex:1;min-width:220px;border-radius:999px;border:0;padding:11px 18px;font:inherit}
+
+  footer{padding:28px 0;color:var(--muted);font-size:.85rem;text-align:center}
+
+  /* Counter screen */
+  .counter{position:fixed;inset:0;background:var(--green-dark);color:#fff;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+  .counter.show{display:flex}
+  .counter .label{text-transform:uppercase;letter-spacing:2px;opacity:.7;font-weight:700}
+  .counter .items{margin:16px 0 28px}
+  .counter .big{font-size:clamp(1.8rem,6vw,3.6rem);font-weight:800;line-height:1.15;margin:10px 0 2px}
+  .counter .mods{font-size:1.2rem;opacity:.85}
+
+  @media (max-width:560px){.facts{grid-template-columns:repeat(2,1fr)}.alts{grid-template-columns:1fr}}
+  @media print{
+    header.top,.hero,#quiz,#menu,footer,.setup,.qr-card .btn,.order-fab{display:none!important}
+    .qr-section{background:#fff;color:#000}.qr-section h2,.qr-section .sub{color:#000}
+    .qr-card{border:2px solid #000;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="cup">☕</span> Mood Brew</div>
+  <nav><a href="#quiz">Mood Quiz</a><a href="#menu">Menu & Prices</a><a href="#qr">QR Codes</a></nav>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="pill">Winter 2026 · Starbucks seasonal menu concept</span>
+    <h1>Not sure what to order?<br>Match your mood to a drink.</h1>
+    <p>Seasonal menus are confusing: new names, limited-time flavors, no clue what's sweet or strong. Take a 20-second quiz, see every drink's price, calories and caffeine, build your order, and walk up to the counter ready.</p>
+    <a class="btn btn-primary" href="#quiz">Start the quiz →</a>
+    <a class="btn btn-ghost" href="#menu" style="margin-left:8px">See menu & prices</a>
+    <div class="stats" id="stats"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="wrap">
+    <h2 style="text-align:center">Match Your Mood to a Drink</h2>
+    <p class="sub" style="text-align:center">5 questions · no wrong answers · change your mind with “Back”.</p>
+    <div class="quiz-card" id="quizCard"></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" style="background:#fff">
+  <div class="wrap">
+    <h2>Menu & Prices</h2>
+    <p class="sub">Tap any item for full details: sizes, prices, calories, caffeine, ingredients, allergens and customizations.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search drinks or food (e.g. mocha, oat, cookie)">
+      <select class="sort" id="sort" aria-label="Sort">
+        <option value="featured">Sort: Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="cal-asc">Calories: low to high</option>
+        <option value="caf-desc">Caffeine: high to low</option>
+      </select>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+
+    <h3 style="margin:40px 0 4px;color:var(--green-dark)">Price list by size</h3>
+    <p class="sub" style="margin-bottom:0">Tall 12 oz · Grande 16 oz · Venti 20 oz hot / 24 oz iced</p>
+    <div style="overflow-x:auto"><table class="size-table" id="priceTable"></table></div>
+
+    <h3 style="margin:36px 0 4px;color:var(--green-dark)">Add-ons & customizations</h3>
+    <div style="overflow-x:auto"><table class="size-table" id="addonTable"></table></div>
+    <p class="note">Prices are in Korean won (₩), estimated for a class presentation, and include 10% VAT. Actual prices, calories and availability vary by store. Calories and caffeine are approximate for a Grande with regular milk.</p>
+  </div>
+</section>
+
+<!-- QR -->
+<section id="qr" class="qr-section">
+  <div class="wrap">
+    <h2>Scan to Open</h2>
+    <p class="sub">Print these for the counter, table tents or the drive-thru line. Customers scan, decide while they wait, and order faster.</p>
+    <div class="setup" id="setupBox"></div>
+    <div class="qr-grid">
+      <div class="qr-card">
+        <div id="siteBadge"></div>
+        <h3>Mood Quiz</h3>
+        <p>Opens the website at the “Match Your Mood” quiz</p>
+        <canvas id="qrSite"></canvas>
+        <div class="qr-url" id="qrSiteUrl"></div>
+        <button class="btn btn-green btn-sm" data-dl="qrSite" data-name="mood-quiz-qr.png">Download PNG</button>
+      </div>
+      <div class="qr-card">
+        <div id="menuBadge"></div>
+        <h3>Menu & Prices</h3>
+        <p>Opens straight to the full Menu & Prices section</p>
+        <canvas id="qrMenu"></canvas>
+        <div class="qr-url" id="qrMenuUrl"></div>
+        <button class="btn btn-green btn-sm" data-dl="qrMenu" data-name="menu-and-prices-qr.png">Download PNG</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:22px"><button class="btn btn-ghost" onclick="window.print()">🖨 Print QR poster</button></div>
+  </div>
+</section>
+
+<footer><div class="wrap">Mood Brew is a student business concept. Not affiliated with or endorsed by Starbucks. Prices are estimates in Korean won (VAT included); seasonal availability varies by store.</div></footer>
+
+<!-- Item detail -->
+<div class="overlay" id="detailOverlay"><div class="modal" id="detail"></div></div>
+<!-- Order -->
+<button class="order-fab" id="orderFab"></button>
+<div class="overlay" id="orderOverlay"><div class="modal" id="orderBox"></div></div>
+<!-- Counter screen -->
+<div class="counter" id="counter">
+  <div class="label">Hi! I'd like</div>
+  <div class="items" id="counterItems"></div>
+  <button class="btn btn-primary" id="counterDone">Done</button>
+</div>
+
+<script>
+/* =================== MENU DATA (edit prices here) =================== */
+const SIZES = ["Tall","Grande","Venti"];
+const TAX_RATE = 0; // Korean menu prices already include 10% VAT
+const ALT_MILK_FEE = 600; // oat / soy milk
+const MILKS = ["Regular milk","Low-fat milk","Non-fat milk","Oat milk (+₩600)","Soy milk (+₩600)"];
+const ADDONS = [
+  {id:"shot", t:"Extra espresso shot", p:600, when:d=>d.coffee},
+  {id:"foam", t:"Vanilla sweet cream cold foam", p:1000, when:(d,temp)=>temp==="iced"},
+  {id:"syrup", t:"Extra pump of syrup", p:600, when:d=>d.sweet>0},
+  {id:"whip", t:"Add whipped cream", p:600, when:d=>!d.food},
+  {id:"less", t:"Fewer pumps (less sweet)", p:0, when:d=>d.sweet>=2},
+  {id:"light", t:"Light ice", p:0, when:(d,temp)=>temp==="iced"}
+];
+
+// caf: level 0-3 · cafMg/cal: approx for Grande · sweet 0-3 · prices: [Tall, Grande, Venti]
+const DRINKS = [
+  {id:"peppermint-mocha", name:"Peppermint Mocha", emo:"🍫", seasonal:true, coffee:true, milk:true, temps:["hot","iced"], caf:2, cafMg:175, cal:440, sweet:3, flavor:"choc", moods:["celebrate","cozy"], prices:[6300,6800,7300],
+   desc:"Espresso, mocha sauce and peppermint syrup with steamed milk, topped with whipped cream and dark chocolate curls.",
+   ingredients:"Milk, espresso, mocha sauce, peppermint syrup, whipped cream, dark chocolate curls", allergens:"Milk, soy", pairs:"snowman",
+   tip:"Too sweet? Ask for half the pumps of peppermint.", why:"Chocolate and mint taste like the holidays in a cup."},
+  {id:"caramel-brulee", name:"Caramel Brulée Latte", emo:"🍮", seasonal:true, coffee:true, milk:true, temps:["hot","iced"], caf:2, cafMg:150, cal:400, sweet:3, flavor:"caramel", moods:["cozy","celebrate"], prices:[6300,6800,7300],
+   desc:"Espresso and steamed milk with rich caramel brulée sauce, whipped cream and a crunchy caramelized-sugar topping.",
+   ingredients:"Milk, espresso, caramel brulée sauce, whipped cream, caramel brulée topping", allergens:"Milk", pairs:"danish",
+   tip:"Try it with oat milk for a toastier finish.", why:"Buttery, toasty caramel is pure comfort when you want a treat."},
+  {id:"chestnut-praline", name:"Chestnut Praline Latte", emo:"🌰", seasonal:true, coffee:true, milk:true, temps:["hot","iced"], caf:2, cafMg:150, cal:330, sweet:2, flavor:"nutty", moods:["cozy","calm"], prices:[6300,6800,7300],
+   desc:"Espresso with caramelized chestnut and toasted praline flavors, whipped cream and spiced praline crumbs.",
+   ingredients:"Milk, espresso, chestnut praline syrup, whipped cream, spiced praline crumb topping", allergens:"Milk (topping made in a facility with tree nuts)", pairs:"gingerbread-loaf",
+   tip:"Order it without whip for a lighter cup (saves about 80 calories).", why:"Warm and nutty without being too sweet. Good for a slow, settled kind of day."},
+  {id:"sugar-cookie", name:"Iced Sugar Cookie Oatmilk Latte", emo:"🍪", seasonal:true, coffee:true, milk:false, temps:["iced","hot"], caf:2, cafMg:255, cal:240, sweet:2, flavor:"nutty", moods:["celebrate","adventure"], prices:[6500,7000,7500], dairyFree:true,
+   desc:"Blonde espresso with sugar-cookie syrup and oat milk, finished with red and green sprinkles.",
+   ingredients:"Oat milk, blonde espresso, sugar cookie syrup, red & green sprinkles", allergens:"Oat (gluten); dairy-free as built", pairs:"croissant",
+   tip:"Already dairy-free as built. A good pick for oat-milk fans.", why:"Light, fun and festive, and the sprinkles do the celebrating for you."},
+  {id:"gingerbread-chai", name:"Iced Gingerbread Oatmilk Chai", emo:"🫚", seasonal:true, coffee:false, milk:false, temps:["iced","hot"], caf:1, cafMg:95, cal:270, sweet:2, flavor:"spice", moods:["adventure","cozy"], prices:[6500,7000,7500], dairyFree:false,
+   desc:"Chai tea with gingerbread flavor and oat milk, topped with vanilla sweet cream cold foam and a spiced topping.",
+   ingredients:"Oat milk, chai tea concentrate, gingerbread syrup, vanilla sweet cream cold foam, spiced topping", allergens:"Milk (in cold foam), oat", pairs:"gingerbread-loaf",
+   tip:"Want more kick? Add a shot of blonde espresso (a “dirty” chai).", why:"Ginger and warm spice with a gentle lift. A fun twist when you want something different."},
+  {id:"irish-cream", name:"Irish Cream Cold Brew", emo:"🥃", seasonal:true, coffee:true, milk:false, temps:["iced"], caf:3, cafMg:185, cal:250, sweet:1, flavor:"caramel", moods:["tired","celebrate"], prices:[6300,6800,7300],
+   desc:"Slow-steeped cold brew with Irish-cream syrup, topped with vanilla sweet cream cold foam and cocoa. Non-alcoholic.",
+   ingredients:"Cold brew coffee, Irish cream syrup, vanilla sweet cream cold foam, cocoa powder", allergens:"Milk", pairs:"bliss",
+   tip:"Ask for light foam if you want more coffee and less cream.", why:"Strong cold brew to wake you up, with a creamy, mellow finish."},
+  {id:"cold-brew", name:"Cold Brew", emo:"🧊", seasonal:false, coffee:true, milk:false, temps:["iced"], caf:3, cafMg:205, cal:5, sweet:0, flavor:"earthy", moods:["tired","stressed"], prices:[4900,5400,5900], dairyFree:true,
+   desc:"Small-batch coffee steeped cold for 20 hours. Smooth, naturally sweet and bold.",
+   ingredients:"Water, cold brew coffee", allergens:"None", pairs:"egg-sandwich",
+   tip:"Add a splash of milk or one pump of vanilla to soften it.", why:"Lots of caffeine, no fuss, nothing sweet. Just coffee."},
+  {id:"americano", name:"Caffè Americano", emo:"☕", seasonal:false, coffee:true, milk:false, temps:["hot","iced"], caf:3, cafMg:225, cal:15, sweet:0, flavor:"earthy", moods:["tired","stressed"], prices:[4700,5200,5700], dairyFree:true,
+   desc:"Espresso shots topped with hot water for a light layer of crema.",
+   ingredients:"Water, espresso", allergens:"None", pairs:"croissant",
+   tip:"Get an extra shot if it's going to be a long day.", why:"A clean, strong coffee that gets straight to the point."},
+  {id:"chai", name:"Chai Tea Latte", emo:"🫖", seasonal:false, coffee:false, milk:true, temps:["hot","iced"], caf:1, cafMg:95, cal:240, sweet:2, flavor:"spice", moods:["calm","cozy"], prices:[5500,6000,6500],
+   desc:"Black tea infused with cinnamon, clove and warm spices, combined with steamed milk.",
+   ingredients:"Milk, chai tea concentrate (black tea, cinnamon, ginger, cardamom, clove)", allergens:"Milk", pairs:"gingerbread-loaf",
+   tip:"Order with fewer pumps of chai if you prefer it less sweet.", why:"Spiced, creamy and steady, like a warm blanket."},
+  {id:"matcha", name:"Matcha Latte", emo:"🍵", seasonal:false, coffee:false, milk:true, temps:["hot","iced"], caf:1, cafMg:80, cal:240, sweet:1, flavor:"earthy", moods:["calm","stressed"], prices:[6100,6600,7100],
+   desc:"Smooth green-tea matcha whisked with milk. Gentle energy without the coffee jitters.",
+   ingredients:"Milk, matcha green tea powder, classic syrup", allergens:"Milk", pairs:"wrap",
+   tip:"Try it with oat milk and vanilla cold foam.", why:"Calm, steady energy that won't spike your nerves."},
+  {id:"pink-drink", name:"Pink Drink", emo:"🍓", seasonal:false, coffee:false, milk:false, temps:["iced"], caf:1, cafMg:45, cal:140, sweet:2, flavor:"fruity", moods:["celebrate","adventure"], prices:[6100,6600,7100], dairyFree:true,
+   desc:"Strawberry Açaí Refresher shaken with coconut milk and freeze-dried strawberries.",
+   ingredients:"Strawberry açaí base (with green coffee extract), coconut milk, strawberries", allergens:"Coconut", pairs:"cake-pop",
+   tip:"Ask for light ice for more drink in the cup.", why:"Bright, fruity and cheerful, a mood boost you can see."},
+  {id:"dragon-drink", name:"Mango Dragonfruit Refresher", emo:"🐉", seasonal:false, coffee:false, milk:false, temps:["iced"], caf:1, cafMg:45, cal:90, sweet:2, flavor:"fruity", moods:["adventure","tired"], prices:[5900,6400,6900], dairyFree:true,
+   desc:"Sweet mango and dragonfruit flavors shaken with ice and real dragonfruit pieces.",
+   ingredients:"Mango dragonfruit base (with green coffee extract), ice, dragonfruit pieces", allergens:"None", pairs:"cake-pop",
+   tip:"Make it with lemonade for an extra-tangy kick.", why:"Tropical, zingy and a little bold. A pick-me-up that isn't coffee."},
+  {id:"hot-choc", name:"Peppermint Hot Chocolate", emo:"🎄", seasonal:true, coffee:false, milk:true, temps:["hot"], caf:0, cafMg:25, cal:440, sweet:3, flavor:"choc", moods:["cozy","stressed"], prices:[5700,6200,6700],
+   desc:"Steamed milk with mocha sauce and peppermint, topped with whipped cream and chocolate curls. Almost caffeine-free.",
+   ingredients:"Milk, mocha sauce, peppermint syrup, whipped cream, dark chocolate curls", allergens:"Milk, soy", pairs:"snowman",
+   tip:"A Kids' size (8 oz) is available if you want just a little treat.", why:"Rich and soothing with almost no caffeine. Comfort without the buzz."},
+  {id:"mint-tea", name:"Mint Majesty Herbal Tea", emo:"🌿", seasonal:false, coffee:false, milk:false, temps:["hot"], caf:0, cafMg:0, cal:0, sweet:0, flavor:"mint", moods:["stressed","calm"], prices:[4700,5200,5700], dairyFree:true,
+   desc:"Spearmint, peppermint and a hint of lemon verbena. Caffeine-free and refreshing.",
+   ingredients:"Hot water, spearmint, peppermint, lemon verbena", allergens:"None", pairs:"bliss",
+   tip:"Add a pump of honey blend if you want a touch of sweetness.", why:"Cooling, calming and caffeine-free. A reset button in a cup."},
+  {id:"peach-tea", name:"Peach Tranquility Herbal Tea", emo:"🍑", seasonal:false, coffee:false, milk:false, temps:["hot"], caf:0, cafMg:0, cal:0, sweet:0, flavor:"fruity", moods:["calm","stressed"], prices:[4700,5200,5700], dairyFree:true,
+   desc:"Peach, candied pineapple, chamomile and lemon verbena. Mellow and caffeine-free.",
+   ingredients:"Hot water, peach, candied pineapple, chamomile, lemon verbena, rose hips", allergens:"None", pairs:"danish",
+   tip:"Mix with steamed lemonade and Jade Citrus Mint tea for a soothing honey-citrus blend.", why:"Soft fruit and chamomile, made for slowing down."}
+];
+
+const FOOD = [
+  {id:"bliss", name:"Cranberry Bliss Bar", emo:"🍰", seasonal:true, price:4500, cal:350, desc:"Blondie with dried cranberries and white chocolate, topped with cream cheese icing and orange zest.", ingredients:"Wheat flour, sugar, butter, cranberries, white chocolate, cream cheese icing, orange peel", allergens:"Wheat, milk, egg, soy"},
+  {id:"snowman", name:"Snowman Cookie", emo:"⛄", seasonal:true, price:4200, cal:340, desc:"Buttery shortbread cookie decorated with icing like a cheerful snowman.", ingredients:"Wheat flour, butter, sugar, icing, egg", allergens:"Wheat, milk, egg"},
+  {id:"cake-pop", name:"Peppermint Brownie Cake Pop", emo:"🍭", seasonal:true, price:3900, cal:160, desc:"Chocolate brownie cake with peppermint, dipped in chocolate icing and candy pieces.", ingredients:"Brownie cake, chocolatey icing, peppermint, candy pieces", allergens:"Wheat, milk, egg, soy"},
+  {id:"danish", name:"Sugar Plum Cheese Danish", emo:"🥐", seasonal:true, price:4500, cal:290, desc:"Flaky danish with sweet cream cheese and spiced sugar-plum jam.", ingredients:"Wheat flour, butter, cream cheese, plum jam, spices", allergens:"Wheat, milk, egg"},
+  {id:"gingerbread-loaf", name:"Iced Gingerbread Loaf", emo:"🍞", seasonal:true, price:4500, cal:380, desc:"Moist gingerbread loaf cake with warm spices and vanilla icing.", ingredients:"Wheat flour, molasses, ginger, cinnamon, clove, vanilla icing", allergens:"Wheat, milk, egg, soy"},
+  {id:"croissant", name:"Butter Croissant", emo:"🥐", seasonal:false, price:3900, cal:260, desc:"Classic flaky, golden croissant made with real butter.", ingredients:"Wheat flour, butter, milk, sugar, yeast", allergens:"Wheat, milk, egg"},
+  {id:"egg-sandwich", name:"Bacon, Gouda & Egg Sandwich", emo:"🥪", seasonal:false, price:6500, cal:360, desc:"Applewood-smoked bacon, aged Gouda and a frittata-style egg on an artisan roll.", ingredients:"Artisan roll, egg, bacon, Gouda cheese", allergens:"Wheat, milk, egg"},
+  {id:"wrap", name:"Spinach, Feta & Egg White Wrap", emo:"🌯", seasonal:false, price:6200, cal:290, desc:"Cage-free egg whites, spinach, feta and tomatoes in a whole-wheat wrap.", ingredients:"Whole-wheat wrap, egg whites, spinach, feta, tomatoes", allergens:"Wheat, milk, egg"}
+];
+FOOD.forEach(f=>{f.food=true;f.sweet=0;f.caf=0;f.cafMg=0;});
+
+const ALL = [...DRINKS, ...FOOD];
+const byId = id => ALL.find(x=>x.id===id);
+const money = n => "₩" + Math.round(n).toLocaleString("en-US");
+const FLAVOR_NAMES = {choc:"Chocolate & mint", caramel:"Caramel & creamy", nutty:"Nutty & cookie", spice:"Warm spice", fruity:"Fruity & bright", earthy:"Bold & earthy", mint:"Herbal mint"};
+const dots = n => "●".repeat(n) + "○".repeat(3-n);
+const $ = id => document.getElementById(id);
+
+/* =================== QUIZ =================== */
+const QUESTIONS = [
+  {key:"mood", title:"How are you feeling right now?", options:[
+    {v:"cozy", emo:"🧣", t:"Cozy", s:"Want something warm & comforting"},
+    {v:"tired", emo:"😴", t:"Tired", s:"Running on empty"},
+    {v:"stressed", emo:"😵‍💫", t:"Stressed", s:"Need to take the edge off"},
+    {v:"celebrate", emo:"🎉", t:"Celebratory", s:"Treat-yourself energy"},
+    {v:"adventure", emo:"🧭", t:"Adventurous", s:"Show me something new"},
+    {v:"calm", emo:"🧘", t:"Calm", s:"Easygoing, no rush"}]},
+  {key:"caf", title:"How much of a boost do you need?", options:[
+    {v:3, emo:"⚡", t:"Big boost", s:"Strong coffee, please"},
+    {v:2, emo:"🔋", t:"Normal", s:"A regular latte amount"},
+    {v:1, emo:"🌤️", t:"A little lift", s:"Tea-level energy"},
+    {v:0, emo:"🌙", t:"None", s:"Caffeine-free"}]},
+  {key:"temp", title:"Hot or iced?", options:[
+    {v:"hot", emo:"🔥", t:"Hot", s:"Warm me up"},
+    {v:"iced", emo:"🧊", t:"Iced", s:"Cold and refreshing"},
+    {v:"any", emo:"🤷", t:"Either", s:"Surprise me"}]},
+  {key:"sweet", title:"How sweet do you like it?", options:[
+    {v:0, emo:"🖤", t:"Not sweet", s:"Let the drink speak"},
+    {v:1, emo:"🍯", t:"Lightly sweet", s:"Just a hint"},
+    {v:2, emo:"🍬", t:"Sweet", s:"Balanced & smooth"},
+    {v:3, emo:"🍰", t:"Dessert-sweet", s:"Go all out"}]},
+  {key:"flavor", title:"Which flavor is calling you?", options:[
+    {v:"choc", emo:"🍫", t:"Chocolate & mint", s:"Rich and minty"},
+    {v:"caramel", emo:"🍮", t:"Caramel & creamy", s:"Buttery, smooth"},
+    {v:"nutty", emo:"🌰", t:"Nutty & cookie", s:"Toasty, baked-goods vibes"},
+    {v:"spice", emo:"🫚", t:"Warm spice", s:"Cinnamon, ginger, chai"},
+    {v:"fruity", emo:"🍓", t:"Fruity & bright", s:"Juicy and fresh"},
+    {v:"earthy", emo:"🍵", t:"Bold & earthy", s:"Pure coffee or green tea"}]}
+];
+let step = 0, answers = {};
+const card = $("quizCard");
+
+function startQuiz(){ step = 0; answers = {}; renderQuestion(); }
+function renderQuestion(){
+  const q = QUESTIONS[step];
+  card.innerHTML = `
+    <div class="progress"><span style="width:${(step/QUESTIONS.length)*100}%"></span></div>
+    <div class="q-step">Question ${step+1} of ${QUESTIONS.length}</div>
+    <h3 class="q-title">${q.title}</h3>
+    <div class="options">${q.options.map((o,i)=>`
+      <button class="opt ${answers[q.key]===o.v?"sel":""}" data-i="${i}">
+        <span class="emo">${o.emo}</span><span><b>${o.t}</b><small>${o.s}</small></span></button>`).join("")}</div>
+    <div class="quiz-nav">
+      <button class="linkbtn" id="qBack" ${step===0?"disabled":""}>← Back</button>
+      <button class="linkbtn" id="qRestart">Restart</button>
+    </div>`;
+  card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    answers[q.key] = q.options[+b.dataset.i].v;
+    step++;
+    step < QUESTIONS.length ? renderQuestion() : renderResult();
+  });
+  $("qBack").onclick = ()=>{ if(step>0){step--;renderQuestion();} };
+  $("qRestart").onclick = startQuiz;
+}
+function score(d, a){
+  let s = 0;
+  if (d.moods.includes(a.mood)) s += 4;
+  if (a.temp !== "any") s += d.temps.includes(a.temp) ? 2 : -6;
+  s -= Math.abs(d.caf - a.caf) * 1.8;
+  if (a.caf === 0 && d.caf > 0) s -= 4;
+  s -= Math.abs(d.sweet - a.sweet) * 1.3;
+  if (d.flavor === a.flavor || (a.flavor==="choc" && d.flavor==="mint")) s += 4;
+  if (d.seasonal) s += 0.5;
+  return s;
+}
+const rank = a => DRINKS.map(d=>({d,s:score(d,a)})).sort((x,y)=>y.s-x.s);
+const bar = (label,val,max)=>`<span>${label}</span><div class="bar"><span style="width:${(val/max)*100}%"></span></div>`;
+const tempFor = d => answers.temp && answers.temp!=="any" && d.temps.includes(answers.temp) ? answers.temp : d.temps[0];
+function displayName(d,temp){ return (temp==="iced" && !/Iced|Cold|Refresher|Pink/.test(d.name) ? "Iced " : "") + d.name; }
+
+function renderResult(pickId){
+  const ranked = rank(answers);
+  const best = pickId ? byId(pickId) : ranked[0].d;
+  const alts = ranked.map(r=>r.d).filter(d=>d.id!==best.id).slice(0,2);
+  const temp = tempFor(best);
+  const moodLabel = QUESTIONS[0].options.find(o=>o.v===answers.mood).t.toLowerCase();
+  const pair = byId(best.pairs);
+  card.innerHTML = `
+    <div class="progress"><span style="width:100%"></span></div>
+    <div class="q-step">Your match</div>
+    <div class="result-top">
+      <div class="result-emoji">${best.emo}</div>
+      <div>
+        <h3 class="q-title" style="margin:0 0 6px">${displayName(best,temp)}</h3>
+        <div class="price-big">${money(best.prices[1])} <small style="color:var(--muted);font-weight:600">Grande · ${best.cal} cal · ${best.cafMg} mg caffeine</small></div>
+        <div style="margin-top:8px">${best.seasonal?'<span class="tag seasonal">Seasonal</span>':'<span class="tag">Year-round</span>'}<span class="tag">${temp==="iced"?"🧊 Iced":"🔥 Hot"}</span><span class="tag">${FLAVOR_NAMES[best.flavor]}</span>${best.dairyFree?'<span class="tag">🌱 Dairy-free</span>':''}</div>
+      </div>
+    </div>
+    <div class="why"><b>Why it fits your ${moodLabel} mood:</b> ${best.why}</div>
+    <p style="margin:0;color:var(--muted)">${best.desc}</p>
+    <div class="meters">${bar("Caffeine",best.caf,3)}${bar("Sweetness",best.sweet,3)}</div>
+    <div class="tip">💡 <b>Barista tip:</b> ${best.tip}</div>
+    ${pair?`<div class="tip" style="border-color:var(--green)">🍽 <b>Pairs well with:</b> ${pair.emo} ${pair.name} (${money(pair.price)})</div>`:""}
+    <div class="result-actions">
+      <button class="btn btn-green" id="rAdd">＋ Add to my order</button>
+      <button class="btn btn-outline" id="rDetails">Full details & sizes</button>
+      <button class="btn btn-outline" id="rCounter">📣 Show at counter</button>
+      <button class="linkbtn" id="rRetake">Retake quiz</button>
+    </div>
+    <h4 style="margin:24px 0 6px;color:var(--green-dark)">Not feeling it? Close matches:</h4>
+    <div class="alts">${alts.map(d=>`<button class="alt" data-alt="${d.id}"><b>${d.emo} ${d.name}</b><br><small style="color:var(--muted)">${money(d.prices[1])} · ${FLAVOR_NAMES[d.flavor]} · ${d.cafMg} mg caffeine</small></button>`).join("")}</div>`;
+  $("rAdd").onclick = ()=>{ addToOrder({id:best.id,size:1,temp,milk:best.milk?MILKS[0]:null,addons:[],qty:1}); };
+  $("rDetails").onclick = ()=>openDetail(best.id,{temp});
+  $("rCounter").onclick = ()=>showCounter([{id:best.id,size:1,temp,milk:best.milk?MILKS[0]:null,addons:answers.sweet<best.sweet?["less"]:[],qty:1}]);
+  $("rRetake").onclick = startQuiz;
+  card.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>renderResult(b.dataset.alt));
+  card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* =================== MENU =================== */
+const TABS = [{k:"drinks",t:"☕ Drinks"},{k:"food",t:"🥐 Food & Bakery"},{k:"all",t:"All items"}];
+const FILTERS = [
+  {k:"all",t:"All",f:()=>true},
+  {k:"seasonal",t:"✨ Seasonal",f:d=>d.seasonal},
+  {k:"hot",t:"🔥 Hot",f:d=>!d.food && d.temps.includes("hot")},
+  {k:"iced",t:"🧊 Iced",f:d=>!d.food && d.temps.includes("iced")},
+  {k:"lowcaf",t:"🌙 Low / no caffeine",f:d=>d.caf<=1},
+  {k:"lesssweet",t:"🖤 Less sweet",f:d=>d.sweet<=1},
+  {k:"under6000",t:"💲 Under ₩6,000",f:d=>basePrice(d)<6000},
+  {k:"lowcal",t:"🥗 Under 250 cal",f:d=>d.cal<250},
+  {k:"df",t:"🌱 Dairy-free",f:d=>d.dairyFree}
+];
+let tab="drinks", activeFilter="all", query="", sortBy="featured";
+const basePrice = d => d.food ? d.price : d.prices[1];
+
+function renderMenu(){
+  $("tabs").innerHTML = TABS.map(t=>`<button class="tabbtn ${t.k===tab?"on":""}" data-tab="${t.k}">${t.t}</button>`).join("");
+  $("filters").innerHTML = FILTERS.map(f=>`<button class="chip ${f.k===activeFilter?"on":""}" data-filter="${f.k}">${f.t}</button>`).join("");
+  let list = (tab==="drinks"?DRINKS:tab==="food"?FOOD:ALL).filter(FILTERS.find(f=>f.k===activeFilter).f);
+  if (query) list = list.filter(d=>(d.name+" "+d.desc+" "+d.ingredients).toLowerCase().includes(query));
+  const sorters = {
+    featured:(a,b)=>b.seasonal-a.seasonal,
+    "price-asc":(a,b)=>basePrice(a)-basePrice(b),
+    "price-desc":(a,b)=>basePrice(b)-basePrice(a),
+    "cal-asc":(a,b)=>a.cal-b.cal,
+    "caf-desc":(a,b)=>b.cafMg-a.cafMg};
+  list = [...list].sort(sorters[sortBy]);
+  $("menuGrid").innerHTML = list.length ? list.map(d=>`
+    <div class="m-card" data-open="${d.id}" tabindex="0">
+      <div class="emo">${d.emo}</div>
+      <div>${d.seasonal?'<span class="tag seasonal">Seasonal</span>':''}${d.food?'<span class="tag">Food</span>':`<span class="tag">${FLAVOR_NAMES[d.flavor]}</span>`}</div>
+      <h3>${d.name}</h3>
+      <p>${d.desc}</p>
+      ${d.food
+        ? `<div class="m-meta"><span>${d.cal} cal</span><span>${d.allergens}</span></div>`
+        : `<div class="m-meta"><span>Caffeine <b>${dots(d.caf)}</b></span><span>Sweet <b>${dots(d.sweet)}</b></span></div>
+           <div class="m-meta"><span>${d.cal} cal · ${d.cafMg} mg</span><span>${d.temps.map(t=>t==="hot"?"🔥":"🧊").join(" ")}</span></div>`}
+      <div class="m-foot">
+        <div class="m-price">${d.food?money(d.price):"from "+money(d.prices[0])}<small>${d.food?"each":"Tall · Grande "+money(d.prices[1])}</small></div>
+        <button class="btn btn-green btn-sm" data-quick="${d.id}">＋ Add</button>
+      </div>
+    </div>`).join("") : '<div class="empty">No items match. Try another filter or search.</div>';
+}
+function renderTables(){
+  $("priceTable").innerHTML = `<tr><th>Drink</th><th class="num">Tall</th><th class="num">Grande</th><th class="num">Venti</th><th class="num">Cal*</th><th class="num">Caffeine*</th></tr>` +
+    DRINKS.map(d=>`<tr><td>${d.emo} ${d.name}${d.seasonal?' <span class="tag seasonal" style="margin:0 0 0 4px">Seasonal</span>':""}</td>${d.prices.map(p=>`<td class="num">${money(p)}</td>`).join("")}<td class="num">${d.cal}</td><td class="num">${d.cafMg} mg</td></tr>`).join("") +
+    FOOD.map(f=>`<tr><td>${f.emo} ${f.name}${f.seasonal?' <span class="tag seasonal" style="margin:0 0 0 4px">Seasonal</span>':""}</td><td class="num" colspan="3">${money(f.price)}</td><td class="num">${f.cal}</td><td class="num">—</td></tr>`).join("");
+  $("addonTable").innerHTML = `<tr><th>Add-on</th><th class="num">Price</th></tr>` +
+    ADDONS.map(a=>`<tr><td>${a.t}</td><td class="num">${a.p?"+"+money(a.p):"Free"}</td></tr>`).join("") +
+    `<tr><td>Oat milk or soy milk</td><td class="num">+${money(ALT_MILK_FEE)}</td></tr>`;
+}
+$("tabs").onclick = e=>{const b=e.target.closest("[data-tab]"); if(b){tab=b.dataset.tab;activeFilter="all";renderMenu();}};
+$("filters").onclick = e=>{const b=e.target.closest("[data-filter]"); if(b){activeFilter=b.dataset.filter;renderMenu();}};
+$("search").oninput = e=>{query=e.target.value.trim().toLowerCase();renderMenu();};
+$("sort").onchange = e=>{sortBy=e.target.value;renderMenu();};
+$("menuGrid").onclick = e=>{
+  const q = e.target.closest("[data-quick]");
+  if (q){ const d=byId(q.dataset.quick); addToOrder(d.food?{id:d.id,qty:1}:{id:d.id,size:1,temp:d.temps[0],milk:d.milk?MILKS[0]:null,addons:[],qty:1}); return; }
+  const c = e.target.closest("[data-open]"); if (c) openDetail(c.dataset.open);
+};
+$("menuGrid").onkeydown = e=>{ if(e.key==="Enter"){const c=e.target.closest("[data-open]"); if(c) openDetail(c.dataset.open);} };
+
+/* =================== DETAIL MODAL =================== */
+let sel = null;
+function linePrice(l){
+  const d = byId(l.id);
+  if (d.food) return d.price * l.qty;
+  const add = (l.addons||[]).reduce((s,a)=>s+ADDONS.find(x=>x.id===a).p,0);
+  const milkFee = l.milk && /Oat|Soy/.test(l.milk) ? ALT_MILK_FEE : 0;
+  return (d.prices[l.size] + add + milkFee) * l.qty;
+}
+function openDetail(id, opts={}){
+  const d = byId(id);
+  sel = d.food ? {id, qty:1} : {id, size:1, temp:opts.temp||d.temps[0], milk:d.milk?MILKS[0]:null, addons:[], qty:1};
+  renderDetail();
+  $("detailOverlay").classList.add("show");
+}
+function renderDetail(){
+  const d = byId(sel.id);
+  const pair = d.pairs && byId(d.pairs);
+  let body = `<button class="close-x" data-close>✕</button>
+    <div class="head"><div class="emo">${d.emo}</div><div>
+      <h3>${d.food?d.name:displayName(d,sel.temp)}</h3>
+      ${d.seasonal?'<span class="tag seasonal">Seasonal · limited time</span>':'<span class="tag">Year-round</span>'}${d.dairyFree?'<span class="tag">🌱 Dairy-free</span>':''}
+    </div></div>
+    <p style="margin:0;color:#444">${d.desc}</p>
+    <div class="facts">
+      <div class="fact"><b>${d.food?money(d.price):money(d.prices[sel.size])}</b><span>Price</span></div>
+      <div class="fact"><b>${d.cal}</b><span>Calories*</span></div>
+      <div class="fact"><b>${d.food?"—":d.cafMg+" mg"}</b><span>Caffeine*</span></div>
+      <div class="fact"><b>${d.food?"—":["None","Light","Medium","Very"][d.sweet]}</b><span>Sweetness</span></div>
+    </div>`;
+  if (!d.food){
+    body += `<div class="opt-group"><h4>Size</h4><div class="seg">${SIZES.map((s,i)=>`<button class="${i===sel.size?"on":""}" data-size="${i}">${s}<small>${money(d.prices[i])}</small></button>`).join("")}</div></div>`;
+    if (d.temps.length>1) body += `<div class="opt-group"><h4>Temperature</h4><div class="seg">${d.temps.map(t=>`<button class="${t===sel.temp?"on":""}" data-temp="${t}">${t==="hot"?"🔥 Hot":"🧊 Iced"}</button>`).join("")}</div></div>`;
+    if (d.milk) body += `<div class="opt-group"><h4>Milk</h4><select id="milkSel">${MILKS.map(m=>`<option ${m===sel.milk?"selected":""}>${m}</option>`).join("")}</select></div>`;
+    const avail = ADDONS.filter(a=>a.when(d,sel.temp));
+    body += `<div class="opt-group"><h4>Customize</h4><div class="checks">${avail.map(a=>`<label><span><input type="checkbox" data-addon="${a.id}" ${sel.addons.includes(a.id)?"checked":""}>${a.t}</span><span>${a.p?"+"+money(a.p):"Free"}</span></label>`).join("")}</div></div>`;
+  }
+  body += `<details><summary>Ingredients</summary><p>${d.ingredients}</p></details>
+    <details><summary>Allergens</summary><p>${d.allergens}</p></details>
+    ${d.tip?`<details><summary>Barista tip</summary><p>${d.tip}</p></details>`:""}
+    ${pair?`<details><summary>Pairs well with</summary><p>${pair.emo} ${pair.name} · ${money(pair.price)}</p></details>`:""}
+    <div class="add-row">
+      <div class="qty"><button data-qty="-1">−</button><span>${sel.qty}</span><button data-qty="1">+</button></div>
+      <button class="btn btn-green" data-add>Add to order · ${money(linePrice(sel))}</button>
+    </div>
+    <p class="note">*Calories and caffeine are approximate${d.food?"":", shown for a Grande"}. Prices in ₩ include VAT and are estimates.</p>`;
+  $("detail").innerHTML = body;
+  const ms = $("milkSel"); if (ms) ms.onchange = e=>{sel.milk=e.target.value;};
+}
+$("detail").onclick = e=>{
+  const t = e.target;
+  if (t.closest("[data-close]")) return closeDetail();
+  const sz=t.closest("[data-size]"); if(sz){sel.size=+sz.dataset.size;return renderDetail();}
+  const tp=t.closest("[data-temp]"); if(tp){sel.temp=tp.dataset.temp;sel.addons=sel.addons.filter(a=>ADDONS.find(x=>x.id===a).when(byId(sel.id),sel.temp));return renderDetail();}
+  if (t.dataset.addon){ sel.addons = t.checked ? [...sel.addons,t.dataset.addon] : sel.addons.filter(a=>a!==t.dataset.addon); return renderDetail(); }
+  const q=t.closest("[data-qty]"); if(q){sel.qty=Math.max(1,Math.min(10,sel.qty+(+q.dataset.qty)));return renderDetail();}
+  if (t.closest("[data-add]")){ addToOrder({...sel,addons:[...(sel.addons||[])]}); closeDetail(); }
+};
+function closeDetail(){ $("detailOverlay").classList.remove("show"); }
+$("detailOverlay").onclick = e=>{ if(e.target.id==="detailOverlay") closeDetail(); };
+
+/* =================== ORDER =================== */
+let order = [];
+function describe(l){
+  const d = byId(l.id);
+  if (d.food) return {title:d.name, mods:""};
+  const parts = [SIZES[l.size]];
+  if (l.milk && l.milk!==MILKS[0]) parts.push(l.milk);
+  (l.addons||[]).forEach(a=>parts.push(ADDONS.find(x=>x.id===a).t));
+  return {title:displayName(d,l.temp), mods:parts.join(" · ")};
+}
+function addToOrder(l){
+  order.push(l); renderFab();
+  const fab=$("orderFab"); fab.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:300});
+}
+function totals(){ const sub=order.reduce((s,l)=>s+linePrice(l),0); const tax=sub*TAX_RATE; return {sub,tax,total:sub+tax}; }
+function renderFab(){
+  const n = order.reduce((s,l)=>s+l.qty,0);
+  $("orderFab").classList.toggle("show", n>0);
+  $("orderFab").textContent = `🧾 My order (${n}) · ${money(totals().total)}`;
+}
+function renderOrder(){
+  const t = totals();
+  $("orderBox").innerHTML = `<button class="close-x" data-close>✕</button>
+    <h3>My Order</h3>
+    ${order.length? order.map((l,i)=>{const x=describe(l);return `<div class="order-line"><div><b>${l.qty>1?l.qty+"× ":""}${byId(l.id).emo} ${x.title}</b><small>${x.mods}</small><button class="rm" data-rm="${i}">Remove</button></div><b>${money(linePrice(l))}</b></div>`;}).join("") : '<p class="empty">Your order is empty.</p>'}
+    <div class="totals"><div><span>Subtotal</span><span>${money(t.sub)}</span></div><div><span>VAT (10%)</span><span>Included</span></div><div class="grand"><span>Total</span><span>${money(t.total)}</span></div></div>
+    <div class="result-actions">
+      <button class="btn btn-green" data-counter ${order.length?"":"disabled"}>📣 Show at counter</button>
+      <button class="btn btn-outline" data-clear>Clear order</button>
+    </div>`;
+}
+$("orderFab").onclick = ()=>{ renderOrder(); $("orderOverlay").classList.add("show"); };
+$("orderBox").onclick = e=>{
+  const t=e.target;
+  if (t.closest("[data-close]")) return $("orderOverlay").classList.remove("show");
+  if (t.dataset.rm!==undefined){ order.splice(+t.dataset.rm,1); renderFab(); return renderOrder(); }
+  if (t.closest("[data-clear]")){ order=[]; renderFab(); return renderOrder(); }
+  if (t.closest("[data-counter]")){ $("orderOverlay").classList.remove("show"); showCounter(order); }
+};
+$("orderOverlay").onclick = e=>{ if(e.target.id==="orderOverlay") $("orderOverlay").classList.remove("show"); };
+
+function showCounter(lines){
+  $("counterItems").innerHTML = lines.map(l=>{const x=describe(l);return `<div class="big">${l.qty>1?l.qty+"× ":""}${x.title}</div><div class="mods">${x.mods}</div>`;}).join("");
+  $("counter").classList.add("show");
+}
+$("counterDone").onclick = ()=>$("counter").classList.remove("show");
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ $("counter").classList.remove("show"); closeDetail(); $("orderOverlay").classList.remove("show"); } });
+
+/* =================== QR CODE GENERATOR (built in, works offline) =================== */
+const QR = (()=>{
+  const ECC_CW = [ // [L, M] codewords per block, versions 0..40
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]];
+  const NUM_BLK = [
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]];
+  const FORMAT_BITS = [1,0]; // L, M
+  function rawModules(v){ let r=(16*v+128)*v+64; if(v>=2){const n=Math.floor(v/7)+2; r-=(25*n-10)*n-55; if(v>=7) r-=36;} return r; }
+  const dataCW = (v,e)=>Math.floor(rawModules(v)/8)-ECC_CW[e][v]*NUM_BLK[e][v];
+  function gfMul(x,y){ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; }
+  function rsDivisor(deg){ const r=new Array(deg).fill(0); r[deg-1]=1; let root=1;
+    for(let i=0;i<deg;i++){ for(let j=0;j<r.length;j++){ r[j]=gfMul(r[j],root); if(j+1<r.length) r[j]^=r[j+1]; } root=gfMul(root,2); } return r; }
+  function rsRemainder(data,div){ const r=div.map(()=>0);
+    for(const b of data){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>r[i]^=gfMul(c,f)); } return r; }
+
+  function encode(text, eccName){
+    const e = eccName==="L"?0:1;
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v=1;
+    for(;v<=40;v++){ const need=4+(v<=9?8:16)+bytes.length*8; if(need<=dataCW(v,e)*8) break; }
+    if (v>40) throw new Error("Text too long for a QR code");
+    // bit stream
+    const bits=[]; const put=(val,len)=>{for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1);};
+    put(4,4); put(bytes.length, v<=9?8:16); bytes.forEach(b=>put(b,8));
+    const cap = dataCW(v,e)*8;
+    put(0, Math.min(4, cap-bits.length)); put(0, (8-bits.length%8)%8);
+    for(let p=0xEC; bits.length<cap; p^=0xEC^0x11) put(p,8);
+    const data=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; data.push(b); }
+    // ecc + interleave
+    const nb=NUM_BLK[e][v], eccLen=ECC_CW[e][v], raw=Math.floor(rawModules(v)/8);
+    const nShort=nb-raw%nb, shortLen=Math.floor(raw/nb), div=rsDivisor(eccLen), blocks=[];
+    for(let i=0,k=0;i<nb;i++){ const dat=data.slice(k,k+shortLen-eccLen+(i<nShort?0:1)); k+=dat.length;
+      const ecc=rsRemainder(dat,div); if(i<nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+    const cw=[]; for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==shortLen-eccLen||j>=nShort) cw.push(b[i]); });
+    // matrix
+    const size=v*4+17, M=[...Array(size)].map(()=>Array(size).fill(false)), F=[...Array(size)].map(()=>Array(size).fill(false));
+    const setF=(x,y,d)=>{M[y][x]=d;F[y][x]=true;};
+    for(let i=0;i<size;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
+    const finder=(x,y)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), xx=x+dx, yy=y+dy;
+      if(xx>=0&&xx<size&&yy>=0&&yy<size) setF(xx,yy,d!==2&&d!==4);} };
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    if(v>1){ const n=Math.floor(v/7)+2, stp=Math.floor((v*8+n*3+5)/(n*4-4))*2, pos=[6];
+      for(let p=size-7;pos.length<n;p-=stp) pos.splice(1,0,p);
+      for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0)) continue;
+        for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) setF(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); } }
+    const drawFormat=mask=>{ const dd=FORMAT_BITS[e]<<3|mask; let r=dd; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537);
+      const b=(dd<<10|r)^0x5412, g=i=>((b>>>i)&1)===1;
+      for(let i=0;i<=5;i++) setF(8,i,g(i)); setF(8,7,g(6)); setF(8,8,g(7)); setF(7,8,g(8));
+      for(let i=9;i<15;i++) setF(14-i,8,g(i));
+      for(let i=0;i<8;i++) setF(size-1-i,8,g(i));
+      for(let i=8;i<15;i++) setF(8,size-15+i,g(i));
+      setF(8,size-8,true); };
+    drawFormat(0);
+    if(v>=7){ let r=v; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=v<<12|r;
+      for(let i=0;i<18;i++){ const bit=((b>>>i)&1)===1, a=size-11+i%3, c=Math.floor(i/3); setF(a,c,bit); setF(c,a,bit);} }
+    // data
+    let i=0;
+    for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+      for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){ const x=right-j, up=((right+1)&2)===0, y=up?size-1-vert:vert;
+        if(!F[y][x] && i<cw.length*8){ M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1; i++; } } }
+    // masks
+    const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,
+      (x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&maskFn[m](x,y)) M[y][x]=!M[y][x]; };
+    const penalty=()=>{ let p=0, dark=0;
+      for(let y=0;y<size;y++){ for(let k=0;k<2;k++){ let run=1;
+        for(let x=1;x<=size;x++){ const a=k?M[x-1]&&M[x-1][y]:M[y][x-1], b=x<size?(k?M[x][y]:M[y][x]):null;
+          if(b===a) run++; else { if(run>=5) p+=run-2; run=1; } } } }
+      for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+      M.forEach(r=>r.forEach(c=>dark+=c)); p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10; return p; };
+    let best=0, bestP=Infinity;
+    for(let m=0;m<8;m++){ applyMask(m); drawFormat(m); const p=penalty(); if(p<bestP){bestP=p;best=m;} applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size, version:v, isDark:(r,c)=>M[r][c]};
+  }
+  return {encode};
+})();
+
+function drawQR(canvasId, text, ecc){
+  const c=$(canvasId), ctx=c.getContext("2d");
+  const qr = QR.encode(text, ecc||"M");
+  const quiet=4, scale=Math.max(4,Math.floor(520/(qr.size+quiet*2))), size=(qr.size+quiet*2)*scale;
+  c.width=c.height=size;
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,size,size);
+  ctx.fillStyle="#000";
+  for(let r=0;r<qr.size;r++) for(let col=0;col<qr.size;col++) if(qr.isDark(r,col)) ctx.fillRect((col+quiet)*scale,(r+quiet)*scale,scale,scale);
+  return qr;
+}
+
+/* Pocket menu: the text itself lives inside the QR, so it works with no website */
+function pocketMenuText(){
+  const seasonal = DRINKS.filter(d=>d.seasonal), core = DRINKS.filter(d=>!d.seasonal);
+  const line = d => `${d.name} ${money(d.prices[1])}`;
+  return "MOOD BREW - Starbucks Winter Menu\n(Grande prices in KRW, VAT incl., est.)\n\n" +
+    "SEASONAL DRINKS\n" + seasonal.map(line).join("\n") +
+    "\n\nEVERYDAY DRINKS\n" + core.map(line).join("\n") +
+    "\n\nFOOD & BAKERY\n" + FOOD.map(f=>`${f.name} ${money(f.price)}`).join("\n") +
+    "\n\nExtra shot/syrup/whip +₩600. Cold foam +₩1,000. Oat/soy milk +₩600.";
+}
+
+function siteUrl(){
+  if (SITE_URL) return SITE_URL;
+  if (/^https?:/i.test(location.protocol)) return location.href.split("#")[0];
+  return "";
+}
+function renderQRs(){
+  const url = siteUrl(), ok = '<span class="badge ok">✓ Scan with any phone camera</span>';
+  $("setupBox").style.display = "none";
+  $("siteBadge").innerHTML = ok; $("menuBadge").innerHTML = ok;
+  drawQR("qrSite", url + "#quiz"); $("qrSiteUrl").textContent = url + "#quiz";
+  drawQR("qrMenu", url + "#menu"); $("qrMenuUrl").textContent = url + "#menu";
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-dl]"); if(!b) return;
+  const a=document.createElement("a"); a.href=$(b.dataset.dl).toDataURL("image/png"); a.download=b.dataset.name; a.click();
+});
+
+/* =================== INIT =================== */
+$("stats").innerHTML = `<div><b>${DRINKS.filter(d=>d.seasonal).length + FOOD.filter(f=>f.seasonal).length}</b>seasonal items</div><div><b>${ALL.length}</b>menu items</div><div><b>${money(Math.min(...DRINKS.map(d=>d.prices[0])))}</b>drinks from</div><div><b>~20 sec</b>to find your drink</div>`;
+startQuiz(); renderMenu(); renderTables(); renderQRs();
+</script>
+</body>
+</html>
