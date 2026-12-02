@@ -173,7 +173,7 @@
   .counter .big{font-size:clamp(1.8rem,6vw,3.6rem);font-weight:800;line-height:1.15;margin:10px 0 2px}
   .counter .mods{font-size:1.2rem;opacity:.85}
 
-  @media (max-width:560px){.facts{grid-template-columns:repeat(2,1fr)}.alts{grid-template-columns:1fr}}
+  @media (max-width:560px){.facts{grid-template-columns:repeat(2,1fr)}.alts{grid-template-columns:1fr}section{scroll-margin-top:100px}nav a{margin:0 14px 0 0}}
   @media print{
     header.top,.hero,#quiz,#menu,footer,.setup,.qr-card .btn,.order-fab{display:none!important}
     .qr-section{background:#fff;color:#000}.qr-section h2,.qr-section .sub{color:#000}
@@ -782,6 +782,10 @@ document.addEventListener("click", e=>{
 /* =================== INIT =================== */
 $("stats").innerHTML = `<div><b>${DRINKS.filter(d=>d.seasonal).length + FOOD.filter(f=>f.seasonal).length}</b>seasonal items</div><div><b>${ALL.length}</b>menu items</div><div><b>${money(Math.min(...DRINKS.map(d=>d.prices[0])))}</b>drinks from</div><div><b>~20 sec</b>to find your drink</div>`;
 startQuiz(); renderMenu(); renderTables(); renderQRs();
+/* When opened from a QR link like ...#menu, jump straight to that section */
+function jumpToHash(){ const id=location.hash.slice(1); const el=id && document.getElementById(id); if(el){ document.documentElement.style.scrollBehavior="auto"; el.scrollIntoView(); document.documentElement.style.scrollBehavior=""; } }
+window.addEventListener("load", ()=>setTimeout(jumpToHash, 50));
+window.addEventListener("hashchange", jumpToHash);
 </script>
 </body>
 </html>
